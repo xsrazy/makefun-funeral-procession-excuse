@@ -65,11 +65,16 @@ LINE = "I accidentally joined a funeral procession and couldn't find a respectfu
 
 
 def main() -> None:
+    assert "\n" not in LINE and "\r" not in LINE, "entry must be a single line"
+    assert len(LINE) <= 160, "entry must be at most 160 characters"
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+    tmp_path = os.path.join(output_dir, ".entry.txt.tmp")
+    with open(tmp_path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(LINE + "\n")
+    os.chmod(tmp_path, 0o644)
+    os.replace(tmp_path, path)
     os.chmod(path, 0o644)
 
 
